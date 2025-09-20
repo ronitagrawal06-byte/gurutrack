@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Attendance App</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <!-- Dexie (IndexedDB) -->
+  <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.2/dist/dexie.min.js"></script>
+
+  <!-- ZXing for QR scanning -->
+  <script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.0.10/umd/index.min.js"></script>
+
+  <!-- QRCode generator -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- jsPDF for PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- FileSaver for CSV -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+  <!-- Firebase (optional, for cloud sync) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <div class="app" id="app">
+    <header>
+      <div class="brand">
+        <div class="logo">A</div>
+        <div>
+          <h1>Attendance App</h1>
+          <div class="meta">Automated QR attendance • Offline-first • Export PDF/CSV</div>
+        </div>
+      </div>
+      <div class="controls">
+        <select id="langSelect">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="mr">मराठी</option>
+        </select>
+        <button class="btn ghost" id="syncBtn">Sync</button>
+        <button class="btn" id="exportBtn">Export</button>
+        <button class="btn red" id="scannerToggle">Start Scanner</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel left">
+        <div class="bigcard">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:800">Classes</div>
+              <div class="meta">Create and manage classes</div>
+            </div>
+            <button class="btn ghost" id="newClassBtn">+ New</button>
+          </div>
+          <div class="list" id="classesList"></div>
+          <div style="margin-top:10px">
+            <label>Import students (CSV: id,name)</label>
+            <input type="file" id="csvImport" accept=".csv" />
+          </div>
+        </div>
+
+        <div class="bigcard">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:800">Quick Actions</div>
+              <div class="meta">Generate QR, download IDs</div>
+            </div>
+            <div class="chip" id="statusChip">Offline</div>
+          </div>
+          <div class="form-row" style="margin-top:12px">
+            <select id="classSelect">
+              <option value="">Select Class</option>
+            </select>
+            <button class="btn ghost" id="genAllQR">Generate QR Pack</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel right">
+        <div class="bigcard">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:800" id="viewTitle">Teacher View</div>
+              <div class="meta" id="viewSubtitle">Select a class and start scanning</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <div class="chip" id="presentCount">Present: 0</div>
+              <div class="chip" id="absentCount">Absent: 0</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px" class="grid-3">
+            <div class="center">
+              <div style="text-align:center;padding:8px">
+                <div style="font-size:13px;color:var(--muted)">Date</div>
+                <div id="currentDate" style="font-weight:800;margin-top:6px"></div>
+              </div>
+            </div>
+            <div class="center">
+              <div style="text-align:center;padding:8px">
+                <div style="font-size:13px;color:var(--muted)">Selected Class</div>
+                <div id="selectedClassName" style="font-weight:800;margin-top:6px">—</div>
+              </div>
+            </div>
+            <div class="center">
+              <div style="text-align:center;padding:8px">
+                <div style="font-size:13px;color:var(--muted)">Attendance Mode</div>
+                <div id="attMode" style="font-weight:800;margin-top:6px">QR Scan</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bigcard">
+          <div class="scanner-preview" id="scannerBox">
+            <video id="preview" muted playsinline></video>
+            <div class="overlay"><div class="reticle pulse"></div></div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+            <button class="btn ghost" id="manualBtn">Manual Entry</button>
+            <button class="btn ghost" id="clearBtn">Clear Today's</button>
+            <button class="btn" id="downloadReport">PDF Report</button>
+          </div>
+
+          <div class="student-list" id="studentList"></div>
+        </div>
+
+        <footer>
+          <small>Attendance App • Offline-first demo • Replace Firebase config to enable cloud sync</small>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <!-- JS -->
+  <script src="script.js"></script>
+</body>
+</html>
